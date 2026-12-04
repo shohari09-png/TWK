@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CAT TWK CPNS 2027 - Ujian Interaktif Wawasan Kebangsaan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --merah-utama: #B91C1C;
+      --merah-gelap: #7F1D1D;
+      --emas-aksen: #D97706;
+      --emas-cerah: #F59E0B;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* 3D Isometric & Layered Hero Animation */
+    .perspective-container {
+      perspective: 1200px;
+    }
+
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      animation: float3d 6s ease-in-out infinite;
+    }
+
+    @keyframes float3d {
+      0%, 100% {
+        transform: rotateY(-8deg) rotateX(6deg) translateY(0px);
+      }
+      50% {
+        transform: rotateY(6deg) rotateX(-4deg) translateY(-10px);
+      }
+    }
+
+    .layer-z-10 { transform: translateZ(20px); }
+    .layer-z-20 { transform: translateZ(40px); }
+    .layer-z-30 { transform: translateZ(60px); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Blinking Red Alert Animation */
+    @keyframes alarmPulse {
+      0%, 100% { background-color: rgba(185, 28, 28, 0.96); }
+      50% { background-color: rgba(127, 29, 29, 0.98); }
+    }
+    .alarm-bg {
+      animation: alarmPulse 0.6s infinite;
+    }
+
+    /* Glassmorphism Panel */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Touch-friendly Option Button */
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+  <!-- =========================================================
+       GLOBAL TOAST / NOTIFICATION BANNER (NO ALERT())
+  ========================================================= -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- =========================================================
+       ANTI-CHEAT FULLSCREEN ALARM OVERLAY
+  ========================================================= -->
+  <div id="cheat-modal" class="fixed inset-0 z-[10000] hidden alarm-bg text-white flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-red-950/90 border-4 border-amber-400 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-amber-400 text-red-900 flex items-center justify-center text-4xl animate-bounce shadow-lg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div class="inline-block px-4 py-1 rounded-full bg-red-800 border border-amber-400/50 text-amber-300 text-xs font-extrabold tracking-widest uppercase mb-3">
+        PERINGATAN PELANGGARAN KEAMANAN (<span id="cheat-count-display">1</span>/3)
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3">
+        STOP!! ANDA MELAKUKAN KECURANGAN!
+      </h2>
+      <p id="cheat-reason-text" class="text-red-100 text-sm sm:text-base mb-6 leading-relaxed">
+        Sistem mendeteksi Anda keluar dari layar penuh, berpindah tab, atau membuka aplikasi lain saat ujian berlangsung.
+      </p>
+      <div class="bg-red-900/80 border border-red-700 rounded-2xl p-4 mb-6 text-xs sm:text-sm text-amber-200">
+        <strong>Perhatian:</strong> Jika pelanggaran mencapai <strong>3 kali</strong>, ujian akan langsung ditutup secara otomatis dan nilai Anda dikunci menjadi <strong>0 (NOL)</strong>!
+      </div>
+      <button id="btn-acknowledge-cheat" type="button" class="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-red-950 font-extrabold text-base sm:text-lg shadow-xl transition transform active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-expand mr-2"></i> SAYA MENGERTI & KEMBALI KE UJIAN
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONFIRMATION MODAL (SUBMIT EXAM / DELETE RECORD)
+  ========================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-[9000] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+      <div id="confirm-icon-wrap" class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">
+        <i class="fa-solid fa-circle-question"></i>
+      </div>
+      <h3 id="confirm-title" class="text-xl font-extrabold text-slate-900 mb-2">Konfirmasi</h3>
+      <p id="confirm-message" class="text-slate-600 text-sm leading-relaxed mb-6">Apakah Anda yakin?</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="confirm-cancel-btn" type="button" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" type="button" class="py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md transition cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TEACHER PIN MODAL
+  ========================================================= -->
+  <div id="teacher-pin-modal" class="fixed inset-0 z-[8500] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <button id="close-pin-modal" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-900 mb-1">Akses Mode Guru / Pengawas</h3>
+      <p class="text-slate-500 text-xs mb-5">Masukkan PIN Pengawas untuk memantau papan peringkat live seluruh peserta lintas perangkat.</p>
+      <form id="teacher-pin-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Pengawas</label>
+          <input id="teacher-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN (Default: 2027)" required
+            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none text-center text-lg font-bold tracking-widest" />
+          <p class="text-[11px] text-slate-400 mt-1.5 text-center">Petunjuk PIN Default Pengawas: <span class="font-bold text-slate-600">2027</span></p>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk Dasbor Pengawas
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: LANDING & LOGIN PAGE
+  ========================================================= -->
+  <div id="view-landing" class="flex-1 flex flex-col">
+    <!-- Top Navbar -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700 to-red-900 text-amber-300 flex items-center justify-center shadow-md border border-amber-400/30">
+            <i class="fa-solid fa-landmark-dome text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">CAT BKN</span>
+              <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">CPNS 2027</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Sistem Simulasi Tes Wawasan Kebangsaan (TWK)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="db-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Server Terhubung</span>
+          </div>
+          <button id="btn-open-teacher" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-chalkboard-user text-amber-400"></i>
+            <span>Mode Guru</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hero & Login Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      
+      <!-- Left Column: 3D Thematic Illustration & Exam Rules -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+          <i class="fa-solid fa-shield-halved text-amber-600"></i>
+          <span>SELEKSI KOMPETENSI DASAR (SKD) • TWK 2027</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight tracking-tight">
+          Ujian Interaktif <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-700 via-red-600 to-amber-600">Wawasan Kebangsaan</span>
+        </h1>
+
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Uji kesiapan menghadapi seleksi CPNS Tahun 2027 dengan 30 soal standar HOTS TWK (Nasionalisme, Integritas, Bela Negara, Pilar Negara, dan Bahasa Negara) berbasis sistem pengawasan ketat real-time.
+        </p>
+
+        <!-- 3D Isometric Thematic Illustration Card -->
+        <div class="perspective-container py-2">
+          <div class="card-3d relative rounded-3xl bg-gradient-to-br from-red-800 via-red-700 to-red-950 p-6 sm:p-7 text-white shadow-2xl border border-amber-400/30 overflow-hidden">
+            <!-- Decorative 3D Grid & Glow -->
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5">
+              <!-- Custom 3D SVG Emblem Illustration: 4 Pilar Kebangsaan & Lencana Garuda -->
+              <div class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center layer-z-20">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FDE68A"/>
+                      <stop offset="50%" stop-color="#F59E0B"/>
+                      <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                    <linearGradient id="redRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#DC2626"/>
+                      <stop offset="100%" stop-color="#991B1B"/>
+                    </linearGradient>
+                    <linearGradient id="whiteRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#FFFFFF"/>
+                      <stop offset="100%" stop-color="#E2E8F0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- 3D Pedestal Base -->
+                  <polygon points="100,175 35,148 100,122 165,148" fill="#450A0A" opacity="0.65"/>
+                  <polygon points="100,165 40,140 100,115 160,140" fill="url(#goldGrad)"/>
+                  <polygon points="40,140 100,165 100,174 40,149" fill="#92400E"/>
+                  <polygon points="160,140 100,165 100,174 160,149" fill="#78350F"/>
+
+                  <!-- 4 Pillars of Kebangsaan (Isometric 3D Columns) -->
+                  <rect x="56" y="78" width="12" height="58" rx="3" fill="#FFFBEB"/>
+                  <rect x="78" y="72" width="12" height="64" rx="3" fill="#FEF3C7"/>
+                  <rect x="110" y="72" width="12" height="64" rx="3" fill="#FEF3C7"/>
+                  <rect x="132" y="78" width="12" height="58" rx="3" fill="#FFFBEB"/>
+
+                  <!-- Classical Roof / Pediment -->
+                  <polygon points="100,44 45,74 155,74" fill="url(#goldGrad)"/>
+                  <polygon points="100,51 58,74 142,74" fill="#7F1D1D"/>
+
+                  <!-- Central Shield (Perisai Pancasila) -->
+                  <path d="M100 62 L126 73 L122 106 C119 121 100 132 100 132 C100 132 81 121 78 106 L74 73 Z" fill="url(#goldGrad)" stroke="#FFFBEB" stroke-width="2.5"/>
+                  <path d="M100 69 L119 77 L116 103 C114 114 100 123 100 123 C100 123 86 114 84 103 L81 77 Z" fill="#B91C1C"/>
+                  <!-- Star in Center -->
+                  <polygon points="100,82 104,92 115,92 106,98 109,108 100,102 91,108 94,98 85,92 96,92" fill="#FDE047"/>
+
+                  <!-- Waving Merah Putih Banner -->
+                  <path d="M32 34 Q66 22 100 34 T168 34 L168 46 Q134 58 100 46 T32 46 Z" fill="url(#redRibbon)"/>
+                  <path d="M32 46 Q66 34 100 46 T168 46 L168 57 Q134 69 100 57 T32 57 Z" fill="url(#whiteRibbon)"/>
+                </svg>
+              </div>
+
+              <!-- 3D Card Stats & Highlights -->
+              <div class="flex-1 text-center sm:text-left space-y-3 layer-z-10">
+                <div class="inline-block px-3 py-1 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold">
+                  4 PILAR KEBANGSAAN RI
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">
+                  Pancasila • UUD 1945 • NKRI • Bhinneka Tunggal Ika
+                </h3>
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                  <div class="bg-white/10 backdrop-blur-sm rounded-xl p-2.5 text-center border border-white/10">
+                    <div class="text-lg sm:text-xl font-extrabold text-amber-300">30</div>
+                    <div class="text-[11px] text-red-100">Butir Soal</div>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-sm rounded-xl p-2.5 text-center border border-white/10">
+                    <div class="text-lg sm:text-xl font-extrabold text-amber-300">30</div>
+                    <div class="text-[11px] text-red-100">Menit Waktu</div>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-sm rounded-xl p-2.5 text-center border border-white/10">
+                    <div class="text-lg sm:text-xl font-extrabold text-amber-300">150</div>
+                    <div class="text-[11px] text-red-100">Skor Maks</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Important Security Rules Card -->
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
+            <i class="fa-solid fa-lock text-red-600"></i>
+            <span>Tata Tertib & Sistem Pengawasan Ujian</span>
+          </div>
+          <ul class="text-xs sm:text-sm text-amber-950/85 space-y-1.5 list-disc pl-5">
+            <li>Setiap <strong>Nama Lengkap</strong> dan <strong>Nomor HP</strong> hanya diizinkan mengikuti ujian <strong>1 (satu) kali</strong> di seluruh perangkat.</li>
+            <li>Urutan soal dan pilihan jawaban (A–E) <strong>diacak secara otomatis</strong> untuk setiap peserta.</li>
+            <li>Ujian berjalan dalam mode <strong>Layar Penuh (Fullscreen)</strong>. Dilarang membuka tab baru, berpindah aplikasi, atau keluar layar penuh.</li>
+            <li>Pelanggaran keamanan sebanyak <strong>3 kali</strong> akan memicu alarm peringatan dan otomatis <strong>mendiskualifikasi peserta (Nilai = 0)</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right Column: Student Login Form Card -->
+      <div class="lg:col-span-6">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/90">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fa-solid fa-id-card-clip"></i>
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Registrasi Peserta Ujian</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Isi identitas Anda dengan benar sebelum memulai</p>
+            </div>
+          </div>
+
+          <form id="login-form" class="space-y-5">
+            <div>
+              <label for="input-nama" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                Nama Lengkap Peserta <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                  <i class="fa-solid fa-user"></i>
+                </span>
+                <input id="input-nama" type="text" autocomplete="off" placeholder="Contoh: Budi Santoso" required
+                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-red-600 focus:ring-4 focus:ring-red-100 outline-none text-slate-900 font-medium text-sm sm:text-base transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-hp" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                Nomor HP / WhatsApp <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                  <i class="fa-solid fa-phone"></i>
+                </span>
+                <input id="input-hp" type="tel" inputmode="numeric" autocomplete="off" placeholder="Contoh: 081234567890" required
+                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-red-600 focus:ring-4 focus:ring-red-100 outline-none text-slate-900 font-medium text-sm sm:text-base transition" />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Gunakan nomor aktif Anda. Satu nomor hanya berlaku untuk 1x kesempatan ujian.</p>
+            </div>
+
+            <!-- Duplicate Participant Warning Box (Hidden by default) -->
+            <div id="duplicate-alert" class="hidden rounded-2xl bg-red-50 border-2 border-red-200 p-4 text-red-900 space-y-2">
+              <div class="flex items-center gap-2 font-extrabold text-sm text-red-700">
+                <i class="fa-solid fa-circle-xmark text-lg"></i>
+                <span>Akses Ditolak: Peserta Sudah Mengerjakan Ujian!</span>
+              </div>
+              <p id="duplicate-detail" class="text-xs leading-relaxed text-red-800"></p>
+            </div>
+
+            <button id="btn-start-exam" type="submit"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-red-800 hover:from-red-800 hover:to-red-900 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-red-700/25 transition transform active:scale-[0.99] flex items-center justify-center gap-3 cursor-pointer">
+              <i class="fa-solid fa-play"></i>
+              <span>MULAI UJIAN SEKARANG</span>
+            </button>
+          </form>
+
+          <!-- Live Mini Leaderboard Preview on Landing -->
+          <div class="mt-7 pt-6 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-trophy text-amber-500"></i> Peringkat Teratas Saat Ini
+              </span>
+              <span id="total-participants-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                0 Peserta
+              </span>
+            </div>
+            <div id="landing-top-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+              <div class="text-center text-xs text-slate-400 py-4">Memuat data peringkat langsung...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: ACTIVE EXAM INTERFACE (FULLSCREEN LOCKED)
+  ========================================================= -->
+  <div id="view-exam" class="hidden min-h-screen flex flex-col bg-slate-100">
+    <!-- Sticky Top Exam Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-red-800 via-red-700 to-red-900 text-white shadow-lg border-b border-red-950">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <!-- Participant Info -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0 font-extrabold text-amber-300">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="exam-student-name" class="font-bold text-xs sm:text-sm truncate">Nama Peserta</div>
+            <div class="flex items-center gap-2 text-[11px] text-red-200">
+              <span id="exam-student-phone">08xxx</span>
+              <span>•</span>
+              <span class="text-amber-300 font-semibold">Pelanggaran: <span id="header-cheat-count">0</span>/3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Countdown Timer & Submit Button -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div id="timer-box" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-950/60 border border-amber-400/40 flex items-center gap-2">
+            <i class="fa-regular fa-clock text-amber-400 text-sm"></i>
+            <span id="timer-display" class="font-mono font-extrabold text-base sm:text-xl tracking-wider text-white">30:00</span>
+          </div>
+
+          <button id="btn-submit-exam" type="button"
+            class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span class="hidden sm:inline">Selesai & Kumpulkan</span>
+            <span class="sm:hidden">Selesai</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-red-950">
+        <div id="exam-progress-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Exam Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- Question Card (8 cols on desktop) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 sm:p-8 flex flex-col justify-between min-h-[440px]">
+        <div>
+          <!-- Question Meta Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-3.5 py-1.5 rounded-xl bg-red-700 text-white font-extrabold text-xs sm:text-sm">
+                SOAL NO. <span id="q-number-badge">1</span> / 30
+              </span>
+              <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs">
+                Bobot: 5 Poin
+              </span>
+            </div>
+            <span id="q-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-500">
+              Belum Dijawab
+            </span>
+          </div>
+
+          <!-- Question Text -->
+          <div id="q-text" class="text-slate-900 font-semibold text-base sm:text-lg leading-relaxed whitespace-pre-line mb-6">
+            Memuat teks soal...
+          </div>
+
+          <!-- Options List (A - E) -->
+          <div id="options-container" class="space-y-3">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Buttons -->
+        <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button id="btn-prev-q" type="button"
+            class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Sebelumnya</span>
+          </button>
+
+          <button id="btn-flag-q" type="button"
+            class="px-4 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-flag"></i>
+            <span class="hidden sm:inline">Ragu-ragu</span>
+          </button>
+
+          <button id="btn-next-q" type="button"
+            class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Selanjutnya</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Grid Panel (4 cols on desktop) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-grip text-red-700"></i> Navigasi Nomor Soal
+          </h3>
+          <span class="text-xs font-bold text-slate-500">
+            <span id="answered-count-text" class="text-emerald-600 font-extrabold">0</span>/30 Terjawab
+          </span>
+        </div>
+
+        <!-- 30 Question Buttons Grid -->
+        <div id="question-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 mb-5">
+          <!-- Dynamically generated 1..30 -->
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-2 gap-2 text-[11px] font-semibold text-slate-600 pt-4 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-md bg-emerald-600 inline-block"></span> Sudah Dijawab
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-md bg-amber-400 inline-block"></span> Ragu-ragu
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-md border-2 border-red-700 bg-red-50 inline-block"></span> Sedang Dibuka
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-md bg-slate-100 border border-slate-300 inline-block"></span> Belum Dijawab
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       VIEW 3: RESULT & LIVE LEADERBOARD VIEW
+  ========================================================= -->
+  <div id="view-result" class="hidden flex-1 flex flex-col bg-slate-50">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-700 text-amber-300 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <span class="font-display font-extrabold text-slate-900 text-base sm:text-lg">Hasil & Peringkat TWK 2027</span>
+        </div>
+        <button id="btn-back-home-from-result" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer">
+          <i class="fa-solid fa-house mr-1.5"></i> Halaman Utama
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+      <!-- Score Summary Card -->
+      <div id="result-hero-card" class="rounded-3xl bg-gradient-to-br from-red-800 via-red-700 to-red-950 text-white p-6 sm:p-9 shadow-2xl relative overflow-hidden">
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-3 text-center md:text-left">
+            <div id="result-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase">
+              <i class="fa-solid fa-circle-check"></i> UJIAN SELESAI
+            </div>
+            <h2 id="result-student-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Nama Peserta</h2>
+            <p id="result-student-meta" class="text-red-100 text-xs sm:text-sm">No. HP: - • Waktu Selesai: -</p>
+            <p id="result-message" class="text-sm text-amber-200 font-medium pt-1">
+              Terima kasih telah menyelesaikan simulasi TWK CPNS 2027.
+            </p>
+          </div>
+
+          <div class="md:col-span-5 flex flex-col items-center justify-center bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-1">SKOR AKHIR ANDA</span>
+            <div id="result-final-score" class="text-5xl sm:text-6xl font-black text-white tracking-tight">0</div>
+            <span class="text-xs text-red-100 mt-1">Dari Skor Maksimal 150</span>
+
+            <div class="grid grid-cols-3 gap-3 w-full mt-5 pt-4 border-t border-white/15 text-center">
+              <div>
+                <div id="result-correct-count" class="text-lg font-extrabold text-emerald-300">0</div>
+                <div class="text-[11px] text-red-100">Benar</div>
+              </div>
+              <div>
+                <div id="result-wrong-count" class="text-lg font-extrabold text-rose-300">0</div>
+                <div class="text-[11px] text-red-100">Salah/Kosong</div>
+              </div>
+              <div>
+                <div id="result-passing-status" class="text-sm font-extrabold text-amber-300 pt-1">LULUS PG</div>
+                <div class="text-[11px] text-red-100">Ambang (65)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Leaderboard Section -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-amber-500"></i> Papan Peringkat Nilai Peserta (Live)
+            </h3>
+            <p class="text-xs text-slate-500">Terhubung langsung lintas perangkat dengan dasbor pengawas</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Real-Time Sync
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 text-center w-16">Rank</th>
+                <th class="py-3.5 px-4">Nama Peserta</th>
+                <th class="py-3.5 px-4 hidden sm:table-cell">No. HP</th>
+                <th class="py-3.5 px-4 text-center">Benar</th>
+                <th class="py-3.5 px-4 text-center">Status</th>
+                <th class="py-3.5 px-4 text-right">Nilai Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="result-leaderboard-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       VIEW 4: TEACHER / SUPERVISOR DASHBOARD (MODE GURU)
+  ========================================================= -->
+  <div id="view-teacher" class="hidden flex-1 flex flex-col bg-slate-100">
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight">Mode Guru & Pengawas Ujian</h1>
+            <p class="text-[11px] text-slate-400">Rekapitulasi Nilai TWK CPNS 2027 Lintas Perangkat</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-file-csv"></i>
+            <span class="hidden sm:inline">Unduh Excel/CSV</span>
+          </button>
+          <button id="btn-exit-teacher" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- Teacher Summary Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-400 uppercase">Total Peserta</div>
+          <div id="stat-total-students" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-400 uppercase">Lulus PG (≥ 65)</div>
+          <div id="stat-passed-students" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-400 uppercase">Rata-Rata Nilai</div>
+          <div id="stat-avg-score" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-400 uppercase">Diskualifikasi (Curang)</div>
+          <div id="stat-cheated-students" class="text-2xl sm:text-3xl font-black text-red-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Table Controls -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Daftar Nilai Seluruh Peserta (Real-Time)</h2>
+            <p class="text-xs text-slate-500">Hapus data peserta jika ingin mengizinkan peserta tersebut mengulang ujian</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </span>
+            <input id="teacher-search-input" type="text" placeholder="Cari nama atau nomor HP..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-red-600 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 text-center w-14">Rank</th>
+                <th class="py-3.5 px-4">Nama Lengkap</th>
+                <th class="py-3.5 px-4">Nomor HP</th>
+                <th class="py-3.5 px-4 text-center">Benar / 30</th>
+                <th class="py-3.5 px-4 text-center">Pelanggaran</th>
+                <th class="py-3.5 px-4 text-center">Keterangan</th>
+                <th class="py-3.5 px-4 text-right">Skor (0-150)</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & FIREBASE REAL-TIME INTEGRATION
+  ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. MASTER BANK SOAL (30 SOAL PERSIS SESUAI DOKUMEN)
+    // =========================================================
+    const RAW_QUESTIONS = [
+      {
+        id: 1,
+        question: "Potensi perpecahan di tengah masyarakat yang majemuk sangatlah besar. Bangsa Indonesia memiliki banyak suku agama dan golongan. Saran yang tepat untuk menghadapi potensi perpecahan tersebut adalah?",
+        options: [
+          { text: "Perlu adanya saling kenal antar masyarakat yang hidup bersama-sama di sekitar tempat tinggal kita", isCorrect: false },
+          { text: "Menumbuhkan sikap menghargai adanya perbedaan dan semangat merawat pesatuan", isCorrect: true },
+          { text: "Memahami adanya perbedaan pandangan politik tertentu dalam masyarakat", isCorrect: false },
+          { text: "Menghargai keyakinan masing-masing pemeluk agama warga negara Indonesia", isCorrect: false },
+          { text: "Menjalin keberlangsungan hidup sesama suku dan menjauhkan diri dari konflik", isCorrect: false }
+        ]
+      },
+      {
+        id: 2,
+        question: "Anda memiliki seorang teman akrab bernama Doni. Doni adalah seorang yang memiliki kepedulian tinggi pada teman-temannya. Ia tidak mengenal pamrih dalam membantu siapapun yang membutuhkan bantuan. Anda juga mengenalnya sebagai seorang yang taat beragama dan rajin beribadah tepat waktu. Namun suatu ketika Anda mendengar kabar bahwa Doni terlibat dalam organisasi yang dilarang oleh pemerintah karena berpaham radikal. Sikap Anda …",
+        options: [
+          { text: "Mencoba mencari tahu kebenaran kabar tersebut", isCorrect: true },
+          { text: "Biasa saja, karena kabar tersebut belum terbukti kebenarannya", isCorrect: false },
+          { text: "Mencoba menasihatinya agar meninggalkan organisasi tersebut", isCorrect: false },
+          { text: "Tidak memedulikan kabar tersebut karena saya yakin Doni tidak mungkin terlibat", isCorrect: false },
+          { text: "Melaporkan Doni kepada pihak berwajib agar bisa disadarkan", isCorrect: false }
+        ]
+      },
+      {
+        id: 3,
+        question: "Keanggotaan PPKI dalam proses perumusan dan pengesahan UUD 1945 tidak lagi mengikuti ketentuan seperti saat BPUPKI dibentuk. Nilai integritas dari peristiwa tersebut ditunjukkan oleh?",
+        options: [
+          { text: "Konstitusi dibentuk atas dukungan pemerintah Jepang", isCorrect: false },
+          { text: "Anggota PPKI mewakili aspirasi rakyat Indonesia", isCorrect: false },
+          { text: "Kemerdekaan bukan hadiah dari negara penjajah", isCorrect: true },
+          { text: "Kemerdekaan abadi merupakan hak segala bangsa", isCorrect: false },
+          { text: "PPKI merupakan lembaga pendiri negara Indonesia", isCorrect: false }
+        ]
+      },
+      {
+        id: 4,
+        question: "Salah satu tantangan dalam menjaga keberagaman di Indonesia adalah pergeseran nilai dan budaya akibat pengaruh globalisasi. Untuk mengatasi tantangan tersebut adalah dengan?",
+        options: [
+          { text: "Mendorong toleransi, pengertian, dan penghargaan", isCorrect: true },
+          { text: "Meningkatkan homogenisasi budaya dan tradisi", isCorrect: false },
+          { text: "Meningkatkan kebebasan beragama dan kepercayaan", isCorrect: false },
+          { text: "Menumbuhkan keanekaragaman bahasa dan adat istiadat", isCorrect: false },
+          { text: "Meminimalisasi polarisasi antara suku bangsa dan agama", isCorrect: false }
+        ]
+      },
+      {
+        id: 5,
+        question: "Seorang ibu mendatangi salah seorang panitia penerimaan mahasiswa baru di sebuah PTN dan menyampaikan keinginannya agar anaknya bisa diterima menjadi mahasiswa di PTN tersebut. Ibu tersebut menjanjikan suatu imbalan jika anaknya diterima. Anda sebagai orang yang mengetahui peristiwa tersebut apa yang akan Anda lakukan?",
+        options: [
+          { text: "Melaporkannya kepada pihak kampus karena berusaha melakukan penyuapan", isCorrect: true },
+          { text: "Melaporkannya kepada pihak kepolisian karena terjadi penyuapan", isCorrect: false },
+          { text: "Mendokumentasikan aktivitas tersebut sebagai bahan untuk membuat pelaporan ke pihak berwajib", isCorrect: false },
+          { text: "Menyebarkannya melalui media sosial agar menimbulkan efek jera", isCorrect: false },
+          { text: "Mendatangi panitia dan menegurnya agar tidak melakukan tindakan tersebut", isCorrect: false }
+        ]
+      },
+      {
+        id: 6,
+        question: "Saat ini sudah banyak barang bermutu yang dihasilkan di dalam negeri. Barang-barang tersebut juga berkualitas baik, produksi anak bangsa sendiri, dalam kemasan dan kualitas yang mumpuni. Oleh karena itu, sebagai warga negara yang baik, kita tidak perlu ragu membeli produk-produk produksi dalam negeri. Pentingnya perilaku tersebut bagi perwujudan cinta tanah air adalah?",
+        options: [
+          { text: "Menghargai dan menggunakan karya bangsa sendiri", isCorrect: true },
+          { text: "Menambah nilai jual produk dalam negeri", isCorrect: false },
+          { text: "Meningkatkan jumlah produksi barang dalam negeri", isCorrect: false },
+          { text: "Mempromosikan keunikan produksi dalam negeri", isCorrect: false },
+          { text: "Memperluas target pasar produksi dalam negeri", isCorrect: false }
+        ]
+      },
+      {
+        id: 7,
+        question: "Beberapa waktu lalu terdapat kasus penghinaan lambang negara oleh artis ternama. Dia tidak mengerti benar akan pentingnya pemahaman konteks Pancasila dalam mengemban kehidupan yang berdaulat. Agar kasus seperti itu tidak terjadi kembali, yang harus dilakukan generasi muda adalah?",
+        options: [
+          { text: "Memahami arti penting Pancasila dan seluk-beluknya", isCorrect: false },
+          { text: "Memahami hakikat demokrasi dalam kehidupan sehari-hari", isCorrect: false },
+          { text: "Menjalankan kehidupan sebagai warga negara Indonesia yang baik", isCorrect: false },
+          { text: "Memahami dan mengamalkan isi Pancasila dalam kehidupan sehari-hari", isCorrect: true },
+          { text: "Memahami peran dan fungsi instrumen dan kelengkapan negara", isCorrect: false }
+        ]
+      },
+      {
+        id: 8,
+        question: "Salah satu bentuk implementasi Pasal 33 ayat (2) UUD NRI 1945 adalah ketika membeli kebutuhan sehari-hari, warga masyarakat dengan antusias membeli barang-barang produksi dalam negeri. Perilaku tersebut dapat memperkuat nasionalisme karena dapat ....",
+        options: [
+          { text: "memaksimalkan nilai keekonomian local", isCorrect: false },
+          { text: "mengendalikan sektor ekonomi yang vital", isCorrect: false },
+          { text: "meningkatkan kemandirian ekonomi lokal", isCorrect: true },
+          { text: "menaikkan sektor strategis perekonomian local", isCorrect: false },
+          { text: "menciptakan keseimbangan perekonomian nasional", isCorrect: false }
+        ]
+      },
+      {
+        id: 9,
+        question: "Pernikahan yang megah menjadi salah satu bentuk gaya hidup modern dan menempatkan momen pernikahan sebagai pedoman hidup penting yang harus dirayakan. Contoh perilaku perwujudan mencintai NKRI yang berkaitan dengan gaya hidup modern adalah …",
+        options: [
+          { text: "Membangun pola hidup sederhana", isCorrect: true },
+          { text: "Berorientasi pada hidup di masa depan", isCorrect: false },
+          { text: "Merencanakan kehidupan keluarga agar menjadi lebih baik", isCorrect: false },
+          { text: "Sensitif terhadap situasi ekonomi masyarakat", isCorrect: false },
+          { text: "Memberikan prioritas pada yang lebih penting", isCorrect: false }
+        ]
+      },
+      {
+        id: 10,
+        question: "Pasal 31 ayat 2 UUD NRI tahun 1945 menyatakan setiap warga negara wajib mengikuti pendidikan dasar dan pemerintah wajib membiayainya. Terkait dengan penerapan pasal tersebut, salah satu contoh kebijakan pemerintah adalah?",
+        options: [
+          { text: "Menyiapkan dana abadi pendidikan guna studi lanjut sarjana", isCorrect: false },
+          { text: "Memberikan insentif bagi para wirausaha bidang pendidikan", isCorrect: false },
+          { text: "Memberikan santunan bagi keluarga yang kurang mampu", isCorrect: false },
+          { text: "Menambah gaji dan tunjangan bagi guru di daerah", isCorrect: false },
+          { text: "Memenuhi hak atas pendidikan dasar secara gratis", isCorrect: true }
+        ]
+      },
+      {
+        id: 11,
+        question: "Indonesia adalah negara yang merumuskan konstitusinya berdasarkan nilai-nilai Pancasila dengan mengakui keberagaman agama dan budaya di dalam masyarakat. Penerapan nilai-nilai Pancasila dalam kehidupan bernegara membawa dampat positif bagi kehidupan yang dijadikan dasar negara yaitu ....",
+        options: [
+          { text: "negara ingin menunjukkan kepada dunia bahwa asas ideologi yang universal", isCorrect: false },
+          { text: "Pancasila sebagai sumber dari segala sumber hukum yang diakui oleh negara", isCorrect: false },
+          { text: "pemerintah ingin meyakinkan bahwa keberagaman merupakan kekayaan yang harus dijaga oleh negara", isCorrect: true },
+          { text: "Pancasila dilihat sebagai instrumen untuk menentukan kebijakan politik dan keamanan nasional Indonesia", isCorrect: false },
+          { text: "negara berusaha untuk menciptakan identitas nasional yang homogen berdasarkan nilai-nilai Pancasila", isCorrect: false }
+        ]
+      },
+      {
+        id: 12,
+        question: "Kesenjangan sosial ekonomi merupakan suatu keadaan yang tidak seimbang di bidang sosial dan ekonomi dalam masyarakat. Hal ini terjadi karena kekurangan kesempatan untuk memperoleh penghasilan, mendapat kesempatan kerja, dan kesempatan untuk berpartisipasi dalam pembangunan. Upaya yang dilakukan untuk menangkal kesenjangan di antaranya dengan?",
+        options: [
+          { text: "Menerapkan kebijakan inklusif dan berkeadilan yang melindungi hak dan kewajiban seluruh masyarakat Indonesia", isCorrect: false },
+          { text: "Menciptakan kesetaraan dalam akses terhadap sumber daya, peluang pendidikan, bekerja, dan pelayanan publik bagi seluruh masyarakat Indonesia", isCorrect: true },
+          { text: "Menciptakan ruang dialog dan saling pengertian antara berbagi kelompok politik serta mendorong partisipasi politik yang inklusif dan berkeadilan", isCorrect: false },
+          { text: "Mempromosikan kesadaran akan hak asasi manusia, mendorong keinklusifan, dan memerangi segala bentuk diskriminasi dan intoleransi", isCorrect: false },
+          { text: "Menjaga harmoni antara berbagai kelompok, menghormati perbedaan, dan mencegah konflik antar kelompok yang berpotensi muncul", isCorrect: false }
+        ]
+      },
+      {
+        id: 13,
+        question: "Majelis Permusyawaratan Rakyat (MPR) berwenang mengubah undang-undang dasar. Hubungan kerja sama MPR dengan lembaga lain pada kewenangan tersebut adalah?",
+        options: [
+          { text: "MPR meminta persetujuan partai politik untuk mengubah UUD", isCorrect: false },
+          { text: "MPR yang terdiri dari anggota DPR dan DPD mengubah UUD", isCorrect: true },
+          { text: "MPR mengumpulkan anggota DPR untuk mengubah UUD", isCorrect: false },
+          { text: "MPR meminta Mahkamah Agung ikut mengubah UUD", isCorrect: false },
+          { text: "MPR minta masukan presiden untuk mengubah UUD", isCorrect: false }
+        ]
+      },
+      {
+        id: 14,
+        question: "Tantangan eksternal terkait dengan agenda neoliberal bisa mengancam eksistensi Negara Kesatuan Republik Indonesia, khususnya dalam bidang ekonomi. Penyebab timbulnya tantangan tersebut adalah ....",
+        options: [
+          { text: "perkembangan teknologi informasi yang sangat pesat", isCorrect: false },
+          { text: "cara pandang bangsa Indonesia yang sempit", isCorrect: false },
+          { text: "daya tahan pasar nasional yang belum dalam kondisi stabil", isCorrect: true },
+          { text: "sistem ekonomi Pancasila belum bisa dilaksanakan", isCorrect: false },
+          { text: "perusahaan nasional yang belum mampu bersaing secara global", isCorrect: false }
+        ]
+      },
+      {
+        id: 15,
+        question: "Pelestarian budaya dan tradisi lokal dilakukan sebagai bentuk perlawanan terhadap dominasi budaya asing yang dapat mengancam identitas nasional. Hal tersebut menjadi penting sebagai bagian dari bela negara dalam rangka?",
+        options: [
+          { text: "Menciptakan budaya baru yang berkemajuan untuk kepentingan bangsa", isCorrect: false },
+          { text: "Memperkuat identitas budaya dan karakter bangsa Indonesia", isCorrect: true },
+          { text: "Menciptakan kehidupan masyarakat Indonesia tidak bisa jauh dari budaya", isCorrect: false },
+          { text: "Mengenal budaya daerah untuk meningkatkan wawasan", isCorrect: false },
+          { text: "Membangun identitas kebangsaan melalui Pendidikan", isCorrect: false }
+        ]
+      },
+      {
+        id: 16,
+        question: "Jumlah penduduk Indonesia tergolong banyak. Oleh karena itu, pada saat covid 19 berlangsung, perlu adanya pemerataan pembagian bantuan baik di bidang ekonomi, pendidikan, dan kesehatan. Bukti bahwa perilaku tersebut mengandung nilai-nilai yang berasal dari kehidupan masyarakat di Indonesia adalah?",
+        options: [
+          { text: "Tidak adanya kesenjangan dalam kelompok masyarakat", isCorrect: false },
+          { text: "Adanya perlindungan hukum bagi masyarakat", isCorrect: false },
+          { text: "Tidak adanya tindakan kriminal dalam masyarakat", isCorrect: false },
+          { text: "Tidak adanya peristiwa unjuk rasa terhadap pemerintah", isCorrect: true },
+          { text: "Tidak adanya kesalahpahaman antar kelompok masyarakat", isCorrect: false }
+        ]
+      },
+      {
+        id: 17,
+        question: "Perhatikan pernyataan berikut ini!\n(1) Kerukunan hidup bertetangga dirasa lebih penting daripada afiliasi partainya.\n(2) Upaya mempromosikan partainya dilakukan tanpa memandang rendah partai lain.\n(3) Karena pilihan politiknya dalam pemilu berbeda persahabatan menjadi retak.\n(4) Ada yang merasa pendukung partainya lebih hebat daripada pendukung partai lain.\n(5) Kesetiaan terhadap partai dirasa lebih penting daripada keharmonisan bertetangga.\nPernyataan di atas yang menunjukkan adanya tantangan dalam memperkuat persatuan bangsa di tengah-tengah perbedaan preferensi politik adalah ....",
+        options: [
+          { text: "(2), dan (3)", isCorrect: false },
+          { text: "(1), dan (5)", isCorrect: false },
+          { text: "(3), dan (4)", isCorrect: false },
+          { text: "(3), dan (5)", isCorrect: true },
+          { text: "(4), dan (5)", isCorrect: false }
+        ]
+      },
+      {
+        id: 18,
+        question: "Presiden memiliki kewenangan untuk mengangkat duta besar dan konsul ke berbagai negara. Bagaimana hubungan kerja sama Presiden dan DPR dalam pelaksanaan kewenangan tersebut?",
+        options: [
+          { text: "Presiden dapat menentukan pengangkatan duta dan konsul berdasarkan keputusan Dewan Perwakilan Rakyat.", isCorrect: false },
+          { text: "Presiden mengangkat duta dan konsul setelah mendapatkan persetujuan Dewan Perwakilan Rakyat.", isCorrect: false },
+          { text: "Presiden mengangkat duta besar dan konsul setelah menerima pertimbangan dari Dewan Perwakilan Rakyat.", isCorrect: true },
+          { text: "Pengangkatan duta dan konsul yang berasal dari berbagai negara dilakukan oleh Presiden setelah ada penetapan oleh DPR.", isCorrect: false },
+          { text: "Presiden mengomunikasikan pengangkatan duta besar dan konsul bersama Dewan Perwakilan Daerah.", isCorrect: false }
+        ]
+      },
+      {
+        id: 19,
+        question: "Indonesia merupakan salah satu negara di dunia yang memiliki kekayaan bahasa daerah yang beraneka ragam. Salah satu contoh perilaku berikut yang menunjukkan sikap menghargai terhadap keanekaragaman bahasa daerah dalam konteks Bhinneka Tunggal Ika adalah?",
+        options: [
+          { text: "Menggunakan bahasa Indonesia dalam pergaulan nasional dengan tetap mengembangkan bahasa daerah", isCorrect: true },
+          { text: "Selalu menggunakan bahasa nasional dalam berbagai kesempatan, baik di tingkat lokal maupun nasional", isCorrect: false },
+          { text: "Menggunakan perpaduan antara bahasa Indonesia dan bahasa daerah dalam pergaulan nasional", isCorrect: false },
+          { text: "Mengupayakan untuk memasukkan kosakata bahasa daerah ke dalam kosakata bahasa Indonesia", isCorrect: false },
+          { text: "Bahasa daerah harus tetap dilestarikan dan digunakan dalam berbagai kesempatan di tingkat nasional", isCorrect: false }
+        ]
+      },
+      {
+        id: 20,
+        question: "Perkembangan ekonomi global yang lebih menitikberatkan pada persaingan pasar secara bebas sebagai pilihan ekonomi liberal sangat bertentangan dengan ekonomi Pancasila yang seharusnya dikembangkan di Indonesia. Berikut merupakan salah satu peran yang dapat dilakukan bangsa Indonesia dalam menghadapi peristiwa tersebut yaitu?",
+        options: [
+          { text: "Mengembangkan ekonomi yang sesuai dengan jati diri bangsa Indonesia yaitu ekonomi Pancasila", isCorrect: true },
+          { text: "Meninggalkan ekonomi Pancasila karena sudah tidak relevan lagi dengan perkembangan zaman", isCorrect: false },
+          { text: "Menyesuaikan prinsip-prinsip ekonomi Pancasila dengan prinsip-prinsip ekonomi liberal yang berkembang", isCorrect: false },
+          { text: "Mengambil kelebihan dari prinsip-prinsip ekonomi liberal dan mengesampingkan kelemahan-kelemahan yang ada", isCorrect: false },
+          { text: "Menyesuaikan karakteristik ekonomi liberal dengan prinsip-prinsip ekonomi Pancasila dalam jangka pendek", isCorrect: false }
+        ]
+      },
+      {
+        id: 21,
+        question: "Pasal 18 ayat 2 UUD NRI tahun 1945 mengatur pembagian kewenangan antara pemerintah pusat dan daerah yang memastikan bahwa kewenangan dan tanggung jawab tiap-tiap entitas dihormati dan dijalankan sesuai dengan ketentuan konstitusi. Ketentuan tersebut memiliki konsekuensi bahwa daerah diberi wewenang untuk?",
+        options: [
+          { text: "Mengatur dan mengurus sendiri urusan pemerintahan dengan otonomi", isCorrect: true },
+          { text: "Mengakui dan menghormati kesatuan-kesatuan masyarakat hukum adat beserta hak-hak tradisionalnya", isCorrect: false },
+          { text: "Mengatur bahwa Dewan Perwakilan Daerah dapat mengajukan rancangan undang-undang yang berkaitan dengan otonomi daerah", isCorrect: false },
+          { text: "Mengatur hubungan wewenang antara pemerintah pusat dan pemerintah daerah provinsi", isCorrect: false },
+          { text: "Mengurus segala urusan yang berhubungan dengan masyarakat dengan seluas-luasnya", isCorrect: false }
+        ]
+      },
+      {
+        id: 22,
+        question: "Sri Sultan Hamengkubuwono IX dikenal sebagai pejuang kemerdekaan. Selama hidup, beliau pernah menjabat Wakil Perdana Menteri dan Wakil Presiden Republik Indonesia. Saat mengendarai mobil, Beliau pernah mendapatkan peringatan dari polisi karena melanggar rambu lalu lintas di tengah perjalanan. Walaupun sebagai pejabat negara beliau bersedia mendapatkan surat bukti pelanggaran (tilang) lalu lintas dari petugas Kepolisian. Bahkan polisi yang memberikan surat tilang tersebut diusulkan untuk naik pangkat satu tingkat. Dari ilustrasi tersebut, mengapa perilaku Sri Sultan Hamengkubuwono IX mencerminkan integritas terhadap bangsa Indonesia?",
+        options: [
+          { text: "Menampilkan pimpinan yang rendah hati dan dipercaya oleh semua rakyat", isCorrect: false },
+          { text: "Memiliki sikap ramah dan menghormati profesi polisi dalam menjalankan tugas", isCorrect: false },
+          { text: "Menjalankan semua tugas didasarkan pada kemampuannya dalam memimpin", isCorrect: false },
+          { text: "Melaksanakan tugas dengan baik dan selalu bersikap sopan pada semua orang", isCorrect: false },
+          { text: "Mematuhi aturan hukum yang berlaku dan bijaksana dalam menjalankan tugas", isCorrect: true }
+        ]
+      },
+      {
+        id: 23,
+        question: "Salah satu kunci keberhasilan pelaksanaan Pemilu di Indonesia adalah tingginya partisipasi warga negara Indonesia. Setiap warga negara berhak untuk dipilih dan memilih, selain itu juga berperan dalam pengawasan proses penyelenggaraan pemilu. Peran ini penting agar tercipta pemilu yang langsung, umum, bebas, rahasia, jujur, dan adil. Berdasarkan ilustrasi tersebut, manakah penjelasan pentingnya partisipasi warga negara dalam pemilu untuk menjaga persatuan dan kesatuan NKRI?",
+        options: [
+          { text: "Dapat meringankan tugas KPU selaku penyelenggara pemilu", isCorrect: false },
+          { text: "Dapat mencegah kecurangan dalam pemilu, seperti politik uang (money politic)", isCorrect: true },
+          { text: "Dapat membantu partai politik untuk lebih mudah mendapatkan suara", isCorrect: false },
+          { text: "Merupakan tanggung jawab untuk memenangkan tokoh pilihannya", isCorrect: false },
+          { text: "Menjadi sebuah tradisi yang dilakukan dalam negara demokrasi", isCorrect: false }
+        ]
+      },
+      {
+        id: 24,
+        question: "Salah satu lembaga negara dalam UUD NRI tahun 1945 adalah Dewan Perwakilan Daerah (DPD) yang diwakili oleh empat orang dari setiap provinsi. Latar belakang dibentuknya lembaga tersebut yaitu?",
+        options: [
+          { text: "Sebagai lembaga yang menjadi penghubung antara kepentingan pusat dan daerah", isCorrect: false },
+          { text: "Keinginan untuk lebih mengakomodasi aspirasi dan kepentingan daerah", isCorrect: true },
+          { text: "Keinginan untuk mendirikan lembaga khusus dalam menjalankan fungsi legislasi daerah", isCorrect: false },
+          { text: "Untuk mengoptimalkan akses pemerataan pembangunan di daerah", isCorrect: false },
+          { text: "Untuk mengakomodasi kebutuhan daerah dalam perumusan kebijakan", isCorrect: false }
+        ]
+      },
+      {
+        id: 25,
+        question: "Ketimpangan sosial ekonomi merupakan salah satu permasalahan di Indonesia. Hal ini terjadi dikarenakan semakin sulitnya masyarakat luas khususnya kalangan bawah untuk menikmati akses-akses pembangunan yang dilakukan oleh pemerintah. Selain itu, tantangan ini semakin sulit mengingat kondisi sosio kultural masyarakat Indonesia yang sangat majemuk dan dinamis. Untuk mengatasi permasalahan tersebut perlu ditegakkannya prinsip keadilan. Prinsip keadilan dalam konteks keberagaman ini ialah perwujudan keadilan?",
+        options: [
+          { text: "Yang melewati proses hukum sesuai dengan ketentuan perundangan yang berlaku", isCorrect: false },
+          { text: "Tanpa pandang bulu kepada siapapun dan dimanapun sesuai ketentuan hukum positif", isCorrect: false },
+          { text: "Dipahami oleh semua warga negara Indonesia yang sangat beragam etnis dan pemikirannya", isCorrect: false },
+          { text: "Oleh penegak hukum yang kredibel sehingga akan memunculkan keyakinan rakyat", isCorrect: false },
+          { text: "Yang didasarkan pada asas hak dan legal formal dengan semangat kemanusiaan", isCorrect: true }
+        ]
+      },
+      {
+        id: 26,
+        question: "Krisis rohingya yang terjadi di Myanmar mempengaruhi keamanan dan stabilitas regional, termasuk di perairan Indonesia. Gelombang pengungsi yang masuk ke wilayah Indonesia memakai jalur laut dapat menjadi tantangan bagi keamanan maritim dan mendorong adanya penyelundupan manusia. Upaya yang dapat dilakukan oleh warga negara untuk menjawab tantangan tersebut adalah?",
+        options: [
+          { text: "Membangun semangat solidaritas internasional", isCorrect: false },
+          { text: "Protes kebijakan pemerintah Myanmar", isCorrect: false },
+          { text: "Manggalang donasi untuk membantu pengungsi", isCorrect: false },
+          { text: "Menyediakan tempat penampungan bagi pengungsi", isCorrect: false },
+          { text: "Meningkatkan kewaspadaan dan kesadaran masyarakat", isCorrect: true }
+        ]
+      },
+      {
+        id: 27,
+        question: "Presiden adalah Panglima tertinggi atas tiga matra TNI. Maka pernyataan perang, damai, dan negara dalam keadaan bahaya berada di tangan Presiden. Pentingnya posisi presiden dalam hal pertahanan keamanan negara sebagai implementasi ketatanegaraan Republik Indonesia adalah?",
+        options: [
+          { text: "Memiliki kekuasaan yang tidak terbatas untuk menunjukkan kondisi negara", isCorrect: false },
+          { text: "TNI harus tunduk dan patuh karena kedudukannya berada di bawah presiden", isCorrect: false },
+          { text: "Presiden harus mempertimbangkan tiga angkatan di TNI untuk mengambil keputusan", isCorrect: false },
+          { text: "Membuat keputusan yang komprehensif tentang situasi dan posisi negara", isCorrect: true },
+          { text: "Panglima TNI merupakan pembantu presiden dalam bidang pertahanan dan keamanan", isCorrect: false }
+        ]
+      },
+      {
+        id: 28,
+        question: "Memecahkan masalah dengan cara mendiskusikan sesama warga masyarakat merupakan perilaku yang sesuai dengan nilai-nilai Pancasila. Perilaku tersebut merupakan nilai-nilai yang berasal dari kehidupan masyarakat Indonesia yang dibuktikan dengan?",
+        options: [
+          { text: "Gagasan baru dalam memecahkan masalah", isCorrect: false },
+          { text: "Pola pikir yang unik dalam memecahkan", isCorrect: false },
+          { text: "Sikap saling menghargai perbedaan dalam memecahkan masalah", isCorrect: true },
+          { text: "Adanya pendekatan yang baru dalam memecahkan masalah", isCorrect: false },
+          { text: "Memecahkan masalah dengan jalan suara terbanyak", isCorrect: false }
+        ]
+      },
+      {
+        id: 29,
+        question: "K. H. Hasyim Asy'ari, pendiri Nahdlatul Ulama memberikan dukungan penuh kepada para pejuang tanah air dengan mengumandangkan resolusi jihad pada tanggal 22 Oktober 1945. Salah satu isi resolusi jihad menyebutkan bahwa wajib hukumnya bagi muslim melakukan perlawanan jika wilayahnya ada penjajah Belanda dalam radius 68 km. Tantangan penerapan perilaku tersebut di atas pada masa kini dapat diwujudkan dalam bentuk?",
+        options: [
+          { text: "Berkorban demi negara atas dasar ajaran agama", isCorrect: false },
+          { text: "Menumbuhkan spirit agama melawan ketidakadilan penjajah Belanda", isCorrect: false },
+          { text: "Merayakan hari santri nasional untuk mengenang peristiwa resolusi jihad", isCorrect: false },
+          { text: "Mengamalkan ajaran agama untuk mempertahankan kedaulatan Indonesia", isCorrect: false },
+          { text: "Mencintai tanah air sebagai perwujudan keimanan kepada Tuhan YME", isCorrect: true }
+        ]
+      },
+      {
+        id: 30,
+        question: "Kasus penyelundupan narkoba di tanah air merupakan kejahatan terorganisasi lintas negara atau transnational organized crime. Sampai saat ini Jalur laut masih menjadi primadona penyeludupan barang haram tersebut ke tanah air. Sebagaimana data yang dirilis Badan Narkotika Nasional (BNN) pada tahun 2021-2023 sekitar 90% penyelundupan narkoba ke Indonesia dilakukan melalui jalur laut. Upaya yang dapat dilakukan warga negara berkaitan peredaran narkoba sebagai upaya bela negara adalah?",
+        options: [
+          { text: "Terlibat secara aktif dalam penangkapan penyelundupan narkoba, khususnya warga negara yang tinggal di daerah pantai atau pesisir laut", isCorrect: false },
+          { text: "Aktif mengampanyekan bahaya pengguna narkoba pada warga masyarakat", isCorrect: true },
+          { text: "Menjadi duta Badan Narkotika Nasional (BNN) di kota besar untuk mendukung penanggulangan narkoba", isCorrect: false },
+          { text: "Melakukan penelitian tentang bahaya penggunaan narkoba yang tidak sesuai dengan peruntukannya", isCorrect: false },
+          { text: "Mendukung pemberian hukuman yang seberat-beratnya kepada pengguna narkoba", isCorrect: false }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 2. FIREBASE INITIALIZATION & AUTHENTICATION
+    // =========================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'twk-cpns-2027-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let allSubmissions = []; // Real-time synced list from Firestore
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          currentUser = auth.currentUser;
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+              subscribeToLeaderboard();
+            }
+          });
+        } else {
+          console.warn("Firebase config tidak ditemukan, menjalankan mode memori lokal.");
+          renderLeaderboards();
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        showToast("Gagal terhubung ke server cloud, menggunakan mode sesi lokal.", "warning");
+      }
+    }
+
+    function getSubmissionsCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'twk_cpns_2027_submissions');
+    }
+
+    function subscribeToLeaderboard() {
+      if (!db || !currentUser) return;
+      const colRef = getSubmissionsCollectionRef();
+      onSnapshot(
+        colRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          // Sort by score descending, then by timestamp ascending (faster finish wins tie)
+          list.sort((a, b) => {
+            if ((b.score || 0) !== (a.score || 0)) {
+              return (b.score || 0) - (a.score || 0);
+            }
+            return (a.submittedAt || 0) - (b.submittedAt || 0);
+          });
+          allSubmissions = list;
+          renderLeaderboards();
+        },
+        (error) => {
+          console.error("Firestore onSnapshot error:", error);
+        }
+      );
+    }
+
+    // =========================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================
+    const EXAM_DURATION_SECONDS = 30 * 60; // 30 minutes
+    const POINTS_PER_QUESTION = 5;
+    const PASSING_GRADE = 65;
+    const TEACHER_PIN = "2027";
+
+    let examState = {
+      isActive: false,
+      studentName: "",
+      studentPhone: "",
+      normalizedKey: "",
+      questions: [],       // Shuffled 30 questions with shuffled options
+      answers: {},         // { questionIndex: selectedOptionIndex }
+      flags: {},           // { questionIndex: true }
+      currentIndex: 0,
+      remainingSeconds: EXAM_DURATION_SECONDS,
+      timerInterval: null,
+      cheatCount: 0,
+      isCheatModalOpen: false,
+      lastCheatTimestamp: 0,
+      isSubmitting: false
+    };
+
+    // =========================================================
+    // 4. UTILITY FUNCTIONS (SHUFFLE, AUDIO ALARM, TOAST, MODAL)
+    // =========================================================
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function normalizeIdentity(name, phone) {
+      const cleanName = name.trim().toLowerCase().replace(/\s+/g, '_');
+      const cleanPhone = phone.replace(/\D/g, '');
+      return `${cleanName}__${cleanPhone}`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-700 text-white border-emerald-500",
+        warning: "bg-amber-600 text-white border-amber-400",
+        danger: "bg-red-700 text-white border-red-500"
+      };
+      toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function showConfirmModal({ title, message, okText = "Ya, Lanjutkan", isDanger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const titleEl = document.getElementById('confirm-title');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        const iconWrap = document.getElementById('confirm-icon-wrap');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+
+        if (isDanger) {
+          iconWrap.className = "w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mb-4";
+          okBtn.className = "py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md transition cursor-pointer";
+        } else {
+          iconWrap.className = "w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-4";
+          okBtn.className = "py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition cursor-pointer";
+        }
+
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    // Web Audio API Siren + Indonesian Voice Alert
+    function triggerAlarmSoundAndSpeech() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(780, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(1180, ctx.currentTime + 0.25);
+          osc.frequency.linearRampToValueAtTime(780, ctx.currentTime + 0.5);
+          osc.frequency.linearRampToValueAtTime(1180, ctx.currentTime + 0.75);
+
+          gain.gain.setValueAtTime(0.35, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.9);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.95);
+        }
+      } catch (e) {
+        // Ignore audio context autoplay errors
+      }
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance("STOP! ANDA MELAKUKAN KECURANGAN!");
+          utterance.lang = 'id-ID';
+          utterance.rate = 1.05;
+          utterance.pitch = 1.1;
+          utterance.volume = 1.0;
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (e) {
+        // Ignore speech synthesis errors
+      }
+    }
+
+    function requestAppFullscreen() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(() => {});
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      } else if (elem.msRequestFullscreen) {
+        elem.msRequestFullscreen();
+      }
+    }
+
+    function exitAppFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    // =========================================================
+    // 5. VIEW SWITCHER
+    // =========================================================
+    function switchView(viewName) {
+      ['view-landing', 'view-exam', 'view-result', 'view-teacher'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // 6. ANTI-CHEAT MONITORING SYSTEM (3 STRIKES = DISQUALIFIED 0)
+    // =========================================================
+    function handleCheatViolation(reason) {
+      if (!examState.isActive || examState.isSubmitting) return;
+
+      // Debounce rapid duplicate events within 1.2 seconds (e.g., blur + visibilitychange firing together)
+      const now = Date.now();
+      if (now - examState.lastCheatTimestamp < 1200) return;
+      examState.lastCheatTimestamp = now;
+
+      examState.cheatCount += 1;
+      document.getElementById('header-cheat-count').textContent = examState.cheatCount;
+      document.getElementById('cheat-count-display').textContent = examState.cheatCount;
+      document.getElementById('cheat-reason-text').textContent = reason;
+
+      triggerAlarmSoundAndSpeech();
+
+      if (examState.cheatCount >= 3) {
+        // 3rd Strike: Immediate termination & Score = 0
+        document.getElementById('cheat-modal').classList.remove('hidden');
+        document.getElementById('btn-acknowledge-cheat').classList.add('hidden');
+        document.getElementById('cheat-reason-text').innerHTML =
+          `<strong>PELANGGARAN KE-3 TERDETEKSI!</strong><br/>Aplikasi ujian ditutup otomatis dan nilai Anda dikunci menjadi <strong>0</strong>.`;
+
+        setTimeout(() => {
+          document.getElementById('cheat-modal').classList.add('hidden');
+          document.getElementById('btn-acknowledge-cheat').classList.remove('hidden');
+          finishExam(true); // disqualified = true
+        }, 2600);
+      } else {
+        examState.isCheatModalOpen = true;
+        document.getElementById('cheat-modal').classList.remove('hidden');
+      }
+    }
+
+    // Acknowledge Cheat Modal & Re-enter Fullscreen
+    document.getElementById('btn-acknowledge-cheat').addEventListener('click', () => {
+      examState.isCheatModalOpen = false;
+      document.getElementById('cheat-modal').classList.add('hidden');
+      requestAppFullscreen();
+    });
+
+    // Listen to Visibility Change (Switching Tab / Minimizing / Opening Other App on Mobile)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && examState.isActive) {
+        handleCheatViolation("Anda terdeteksi meninggalkan tab ujian atau membuka aplikasi lain!");
+      }
+    });
+
+    // Listen to Window Blur (Switching Window / Split Screen / Notification Drawer)
+    window.addEventListener('blur', () => {
+      if (examState.isActive && !examState.isCheatModalOpen) {
+        handleCheatViolation("Fokus layar ujian hilang! Dilarang membuka aplikasi lain atau jendela mengambang.");
+      }
+    });
+
+    // Listen to Fullscreen Exit
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && examState.isActive && !examState.isSubmitting && !examState.isCheatModalOpen) {
+        handleCheatViolation("Anda keluar dari mode Layar Penuh (Fullscreen) saat ujian berlangsung!");
+      }
+    });
+
+    // Block Right-Click, Copy, Cut, Paste & DevTools Shortcuts during Exam
+    document.addEventListener('contextmenu', (e) => {
+      if (examState.isActive) {
+        e.preventDefault();
+        showToast("Klik kanan dinonaktifkan selama ujian berlangsung!", "danger");
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!examState.isActive) return;
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && ['U', 'C', 'V', 'X', 'P', 'S', 'T', 'N', 'W'].includes(e.key.toUpperCase())) ||
+        (e.altKey && e.key === 'Tab')
+      ) {
+        e.preventDefault();
+        handleCheatViolation("Tombol pintasan terlarang terdeteksi saat ujian berlangsung!");
+      }
+    });
+
+    // =========================================================
+    // 7. LOGIN & ANTI-DUPLICATE CHECK (CENTRALIZED + DEVICE)
+    // =========================================================
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('input-nama').value.trim();
+      const phoneInput = document.getElementById('input-hp').value.trim();
+      const cleanPhone = phoneInput.replace(/\D/g, '');
+
+      if (nameInput.length < 3) {
+        showToast("Masukkan nama lengkap minimal 3 karakter.", "warning");
+        return;
+      }
+      if (cleanPhone.length < 9) {
+        showToast("Masukkan nomor HP yang valid (minimal 9 digit).", "warning");
+        return;
+      }
+
+      const normName = nameInput.toLowerCase();
+      const duplicateBox = document.getElementById('duplicate-alert');
+      const duplicateDetail = document.getElementById('duplicate-detail');
+      duplicateBox.classList.add('hidden');
+
+      // Check centralized Firestore records for matching Name OR Phone Number
+      const existingRecord = allSubmissions.find((item) => {
+        const itemPhone = (item.phone || "").replace(/\D/g, '');
+        const itemName = (item.name || "").trim().toLowerCase();
+        return itemPhone === cleanPhone || itemName === normName;
+      });
+
+      if (existingRecord) {
+        duplicateBox.classList.remove('hidden');
+        duplicateDetail.innerHTML = `
+          Peserta atas nama <strong>${existingRecord.name}</strong> (${existingRecord.phone}) tercatat sudah menyelesaikan ujian ini dengan nilai akhir <strong>${existingRecord.score} / 150</strong> (${existingRecord.status}). Setiap peserta hanya diperbolehkan mengerjakan 1 kali.
+        `;
+        showToast("Peserta sudah pernah mengikuti ujian!", "danger");
+        return;
+      }
+
+      // Prepare shuffled questions & shuffled options
+      startNewExam(nameInput, cleanPhone);
+    });
+
+    function startNewExam(studentName, studentPhone) {
+      // Shuffle 30 questions, and for each question shuffle its 5 options
+      const shuffledQuestions = shuffleArray(RAW_QUESTIONS).map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: shuffleArray(q.options)
+      }));
+
+      examState = {
+        isActive: true,
+        studentName,
+        studentPhone,
+        normalizedKey: normalizeIdentity(studentName, studentPhone),
+        questions: shuffledQuestions,
+        answers: {},
+        flags: {},
+        currentIndex: 0,
+        remainingSeconds: EXAM_DURATION_SECONDS,
+        timerInterval: null,
+        cheatCount: 0,
+        isCheatModalOpen: false,
+        lastCheatTimestamp: 0,
+        isSubmitting: false
+      };
+
+      // Update UI headers
+      document.getElementById('exam-student-name').textContent = studentName;
+      document.getElementById('exam-student-phone').textContent = studentPhone;
+      document.getElementById('header-cheat-count').textContent = '0';
+
+      // Request Fullscreen
+      requestAppFullscreen();
+
+      // Switch View & Render First Question
+      switchView('exam');
+      renderQuestionGrid();
+      renderCurrentQuestion();
+      startExamTimer();
+      showToast("Ujian dimulai! Dilarang keluar dari layar penuh atau membuka aplikasi lain.", "info");
+    }
+
+    // =========================================================
+    // 8. EXAM TIMER & QUESTION RENDERING
+    // =========================================================
+    function startExamTimer() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      updateTimerUI();
+
+      examState.timerInterval = setInterval(() => {
+        if (!examState.isActive) {
+          clearInterval(examState.timerInterval);
+          return;
+        }
+        examState.remainingSeconds -= 1;
+        updateTimerUI();
+
+        if (examState.remainingSeconds <= 0) {
+          clearInterval(examState.timerInterval);
+          showToast("Waktu 30 menit telah habis! Ujian dikumpulkan otomatis.", "warning");
+          finishExam(false);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, examState.remainingSeconds) / 60);
+      const secs = Math.max(0, examState.remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const display = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+
+      display.textContent = formatted;
+      if (examState.remainingSeconds <= 300) {
+        display.classList.add('text-amber-400', 'animate-pulse');
+        box.classList.replace('border-amber-400/40', 'border-red-400');
+      } else {
+        display.classList.remove('text-amber-400', 'animate-pulse');
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const idx = examState.currentIndex;
+      const qObj = examState.questions[idx];
+      const selectedOptIdx = examState.answers[idx];
+      const isFlagged = !!examState.flags[idx];
+
+      document.getElementById('q-number-badge').textContent = idx + 1;
+      document.getElementById('q-text').textContent = qObj.question;
+
+      // Status Pill
+      const statusPill = document.getElementById('q-status-pill');
+      if (isFlagged) {
+        statusPill.textContent = "Ditandai Ragu-ragu";
+        statusPill.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+      } else if (selectedOptIdx !== undefined) {
+        statusPill.textContent = "Sudah Dijawab";
+        statusPill.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700";
+      } else {
+        statusPill.textContent = "Belum Dijawab";
+        statusPill.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-500";
+      }
+
+      // Render Options A, B, C, D, E
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      qObj.options.forEach((opt, optIndex) => {
+        const isSelected = selectedOptIdx === optIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 cursor-pointer ${
+          isSelected
+            ? 'border-red-700 bg-red-50/90 shadow-sm'
+            : 'border-slate-200 hover:border-red-300 bg-white hover:bg-slate-50'
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-extrabold text-sm transition ${
+            isSelected
+              ? 'bg-red-700 text-white'
+              : 'bg-slate-100 text-slate-700'
+          }">
+            ${letters[optIndex]}
+          </span>
+          <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5 ${
+            isSelected ? 'text-red-950 font-semibold' : 'text-slate-800'
+          }">
+            ${opt.text}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => {
+          examState.answers[idx] = optIndex;
+          renderCurrentQuestion();
+          renderQuestionGrid();
+        });
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Update Prev / Next Buttons
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      if (idx === examState.questions.length - 1) {
+        nextBtn.innerHTML = `<span>Selesai Ujian</span> <i class="fa-solid fa-check-double"></i>`;
+        nextBtn.className = "flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer";
+      } else {
+        nextBtn.innerHTML = `<span>Selanjutnya</span> <i class="fa-solid fa-arrow-right"></i>`;
+        nextBtn.className = "flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer";
+      }
+
+      // Progress Bar & Answered Count
+      const answeredTotal = Object.keys(examState.answers).length;
+      document.getElementById('answered-count-text').textContent = answeredTotal;
+      document.getElementById('exam-progress-bar').style.width = `${(answeredTotal / examState.questions.length) * 100}%`;
+    }
+
+    function renderQuestionGrid() {
+      const grid = document.getElementById('question-grid');
+      grid.innerHTML = '';
+
+      examState.questions.forEach((_, idx) => {
+        const isCurrent = idx === examState.currentIndex;
+        const isAnswered = examState.answers[idx] !== undefined;
+        const isFlagged = !!examState.flags[idx];
+
+        let btnStyle = "bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200";
+        if (isFlagged) {
+          btnStyle = "bg-amber-400 text-amber-950 border border-amber-500 font-extrabold";
+        } else if (isAnswered) {
+          btnStyle = "bg-emerald-600 text-white border border-emerald-700 font-extrabold";
+        }
+
+        if (isCurrent) {
+          btnStyle += " ring-2 ring-offset-2 ring-red-700";
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.className = `h-10 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center cursor-pointer ${btnStyle}`;
+        btn.addEventListener('click', () => {
+          examState.currentIndex = idx;
+          renderCurrentQuestion();
+          renderQuestionGrid();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    // Navigation Button Listeners
+    document.getElementById('btn-prev-q').addEventListener('click', () => {
+      if (examState.currentIndex > 0) {
+        examState.currentIndex -= 1;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      }
+    });
+
+    document.getElementById('btn-next-q').addEventListener('click', () => {
+      if (examState.currentIndex < examState.questions.length - 1) {
+        examState.currentIndex += 1;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      } else {
+        promptSubmitExam();
+      }
+    });
+
+    document.getElementById('btn-flag-q').addEventListener('click', () => {
+      const idx = examState.currentIndex;
+      examState.flags[idx] = !examState.flags[idx];
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    });
+
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      promptSubmitExam();
+    });
+
+    async function promptSubmitExam() {
+      const answeredCount = Object.keys(examState.answers).length;
+      const unansweredCount = examState.questions.length - answeredCount;
+      const msg = unansweredCount > 0
+        ? `Anda baru menjawab ${answeredCount} dari 30 soal (${unansweredCount} soal masih kosong). Yakin ingin mengumpulkan ujian sekarang?`
+        : `Seluruh 30 soal telah dijawab. Kumpulkan jawaban dan lihat nilai akhir Anda sekarang?`;
+
+      const confirmed = await showConfirmModal({
+        title: "Kumpulkan Jawaban Ujian?",
+        message: msg,
+        okText: "Ya, Kumpulkan Sekarang",
+        isDanger: false
+      });
+
+      if (confirmed) {
+        finishExam(false);
+      }
+    }
+
+    // =========================================================
+    // 9. FINISH EXAM, GRADING & SAVE TO FIRESTORE
+    // =========================================================
+    async function finishExam(isDisqualified = false) {
+      if (examState.isSubmitting) return;
+      examState.isSubmitting = true;
+      examState.isActive = false;
+
+      if (examState.timerInterval) {
+        clearInterval(examState.timerInterval);
+      }
+
+      exitAppFullscreen();
+
+      let correctCount = 0;
+      let finalScore = 0;
+
+      if (!isDisqualified) {
+        examState.questions.forEach((q, idx) => {
+          const chosenIdx = examState.answers[idx];
+          if (chosenIdx !== undefined && q.options[chosenIdx] && q.options[chosenIdx].isCorrect) {
+            correctCount += 1;
+          }
+        });
+        finalScore = correctCount * POINTS_PER_QUESTION;
+      } else {
+        correctCount = 0;
+        finalScore = 0;
+      }
+
+      const wrongCount = examState.questions.length - correctCount;
+      const statusLabel = isDisqualified
+        ? "Diskualifikasi (Kecurangan 3x)"
+        : finalScore >= PASSING_GRADE
+          ? "Lulus Passing Grade"
+          : "Tidak Lulus PG";
+
+      const nowStr = new Date().toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const submissionData = {
+        name: examState.studentName,
+        phone: examState.studentPhone,
+        score: finalScore,
+        correctCount,
+        wrongCount,
+        cheatCount: examState.cheatCount,
+        isDisqualified,
+        status: statusLabel,
+        submittedAt: Date.now(),
+        submittedTimeFormatted: nowStr
+      };
+
+      // Save to Firestore centralized database
+      if (db && currentUser) {
+        try {
+          const docRef = doc(getSubmissionsCollectionRef(), examState.normalizedKey);
+          await setDoc(docRef, submissionData);
+        } catch (err) {
+          console.error("Gagal menyimpan hasil ke Firestore:", err);
+          showToast("Terjadi kendala sinkronisasi cloud, namun hasil tetap ditampilkan.", "warning");
+        }
+      } else {
+        // Fallback in-memory
+        allSubmissions.push({ id: examState.normalizedKey, ...submissionData });
+        allSubmissions.sort((a, b) => b.score - a.score);
+        renderLeaderboards();
+      }
+
+      // Populate Result View
+      document.getElementById('result-student-name').textContent = submissionData.name;
+      document.getElementById('result-student-meta').textContent = `No. HP: ${submissionData.phone} • Selesai: ${nowStr}`;
+      document.getElementById('result-final-score').textContent = finalScore;
+      document.getElementById('result-correct-count').textContent = correctCount;
+      document.getElementById('result-wrong-count').textContent = wrongCount;
+
+      const badge = document.getElementById('result-status-badge');
+      const passingEl = document.getElementById('result-passing-status');
+      const msgEl = document.getElementById('result-message');
+      const heroCard = document.getElementById('result-hero-card');
+
+      if (isDisqualified) {
+        heroCard.className = "rounded-3xl bg-gradient-to-br from-slate-900 via-red-950 to-black text-white p-6 sm:p-9 shadow-2xl relative overflow-hidden";
+        badge.className = "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/30 border border-red-400 text-red-200 text-xs font-extrabold uppercase";
+        badge.innerHTML = `<i class="fa-solid fa-ban"></i> DISKUALIFIKASI (KECURANGAN 3X)`;
+        passingEl.textContent = "GUGUR";
+        passingEl.className = "text-sm font-extrabold text-red-400 pt-1";
+        msgEl.textContent = "Ujian Anda dihentikan otomatis karena melakukan 3 kali pelanggaran keamanan. Nilai akhir Anda dikunci 0.";
+      } else if (finalScore >= PASSING_GRADE) {
+        heroCard.className = "rounded-3xl bg-gradient-to-br from-red-800 via-red-700 to-red-950 text-white p-6 sm:p-9 shadow-2xl relative overflow-hidden";
+        badge.className = "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/50 text-emerald-200 text-xs font-extrabold uppercase";
+        badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> LULUS AMBANG BATAS TWK`;
+        passingEl.textContent = "LULUS PG";
+        passingEl.className = "text-sm font-extrabold text-emerald-300 pt-1";
+        msgEl.textContent = "Selamat! Skor TWK Anda melampaui ambang batas kelulusan (65 Poin). Pertahankan prestasi Anda!";
+      } else {
+        heroCard.className = "rounded-3xl bg-gradient-to-br from-red-800 via-red-700 to-red-950 text-white p-6 sm:p-9 shadow-2xl relative overflow-hidden";
+        badge.className = "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/25 border border-amber-300/50 text-amber-200 text-xs font-extrabold uppercase";
+        badge.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> BELUM MEMENUHI AMBANG BATAS`;
+        passingEl.textContent = "TIDAK LULUS";
+        passingEl.className = "text-sm font-extrabold text-amber-300 pt-1";
+        msgEl.textContent = "Terus berlatih memahami pilar kebangsaan dan studi kasus TWK untuk mencapai skor minimal 65.";
+      }
+
+      switchView('result');
+    }
+
+    document.getElementById('btn-back-home-from-result').addEventListener('click', () => {
+      switchView('landing');
+    });
+
+    // =========================================================
+    // 10. RENDER LEADERBOARDS & TEACHER DASHBOARD
+    // =========================================================
+    function renderLeaderboards() {
+      // 1. Landing Page Mini Top List
+      const landingList = document.getElementById('landing-top-list');
+      const totalPill = document.getElementById('total-participants-pill');
+      totalPill.textContent = `${allSubmissions.length} Peserta`;
+
+      if (allSubmissions.length === 0) {
+        landingList.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Belum ada peserta yang menyelesaikan ujian.</div>`;
+      } else {
+        landingList.innerHTML = allSubmissions.slice(0, 5).map((item, index) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 h-5 rounded-full ${index === 0 ? 'bg-amber-400 text-slate-900' : 'bg-slate-200 text-slate-700'} font-extrabold flex items-center justify-center text-[10px] shrink-0">
+                ${index + 1}
+              </span>
+              <span class="font-bold text-slate-800 truncate">${item.name}</span>
+            </div>
+            <span class="font-extrabold ${item.isDisqualified ? 'text-red-600' : 'text-emerald-700'} shrink-0">
+              ${item.score} Poin
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // 2. Result Page Full Leaderboard
+      const resultBody = document.getElementById('result-leaderboard-body');
+      if (allSubmissions.length === 0) {
+        resultBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada data peserta.</td></tr>`;
+      } else {
+        resultBody.innerHTML = allSubmissions.map((item, idx) => {
+          const isCurrentStudent = item.name === examState.studentName && item.phone === examState.studentPhone;
+          const rankBadge = idx === 0
+            ? `<span class="inline-flex w-7 h-7 rounded-full bg-amber-400 text-amber-950 font-black items-center justify-center text-xs shadow-sm">1</span>`
+            : idx === 1
+              ? `<span class="inline-flex w-7 h-7 rounded-full bg-slate-300 text-slate-800 font-black items-center justify-center text-xs">2</span>`
+              : idx === 2
+                ? `<span class="inline-flex w-7 h-7 rounded-full bg-amber-700 text-white font-black items-center justify-center text-xs">3</span>`
+                : `<span class="font-bold text-slate-500">${idx + 1}</span>`;
+
+          const statusPill = item.isDisqualified
+            ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">Diskualifikasi</span>`
+            : item.score >= PASSING_GRADE
+              ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Lulus PG</span>`
+              : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Belum Lulus</span>`;
+
+          const maskedPhone = item.phone ? item.phone.replace(/(\d{4})\d+(\d{3})/, '$1****$2') : '-';
+
+          return `
+            <tr class="${isCurrentStudent ? 'bg-amber-50/70' : 'hover:bg-slate-50'} transition">
+              <td class="py-3.5 px-4 text-center">${rankBadge}</td>
+              <td class="py-3.5 px-4 font-bold text-slate-900">
+                ${item.name} ${isCurrentStudent ? '<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded bg-red-700 text-white">Anda</span>' : ''}
+              </td>
+              <td class="py-3.5 px-4 text-slate-500 hidden sm:table-cell font-mono text-xs">${maskedPhone}</td>
+              <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${item.correctCount || 0}/30</td>
+              <td class="py-3.5 px-4 text-center">${statusPill}</td>
+              <td class="py-3.5 px-4 text-right font-black text-base ${item.isDisqualified ? 'text-red-600' : 'text-slate-900'}">${item.score}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 3. Teacher Dashboard Table & Stats
+      renderTeacherTable();
+    }
+
+    function renderTeacherTable() {
+      const searchQuery = (document.getElementById('teacher-search-input').value || "").trim().toLowerCase();
+      const filtered = allSubmissions.filter((item) =>
+        (item.name || "").toLowerCase().includes(searchQuery) ||
+        (item.phone || "").includes(searchQuery)
+      );
+
+      // Update Summary Cards
+      const total = allSubmissions.length;
+      const passed = allSubmissions.filter((s) => !s.isDisqualified && s.score >= PASSING_GRADE).length;
+      const cheated = allSubmissions.filter((s) => s.isDisqualified).length;
+      const avg = total > 0
+        ? Math.round(allSubmissions.reduce((acc, cur) => acc + (cur.score || 0), 0) / total)
+        : 0;
+
+      document.getElementById('stat-total-students').textContent = total;
+      document.getElementById('stat-passed-students').textContent = passed;
+      document.getElementById('stat-avg-score').textContent = avg;
+      document.getElementById('stat-cheated-students').textContent = cheated;
+
+      const tbody = document.getElementById('teacher-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Tidak ada data peserta yang ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const statusBadge = item.isDisqualified
+          ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold">Diskualifikasi (Curang)</span>`
+          : item.score >= PASSING_GRADE
+            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Lulus PG</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Tidak Lulus PG</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 text-center font-extrabold text-slate-600">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">${item.name}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${item.phone}</td>
+            <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${item.correctCount || 0} / 30</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="px-2 py-0.5 rounded-md ${item.cheatCount > 0 ? 'bg-red-100 text-red-700 font-bold' : 'bg-slate-100 text-slate-500'} text-xs">
+                ${item.cheatCount || 0}x
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+            <td class="py-3.5 px-4 text-right font-black text-base ${item.isDisqualified ? 'text-red-600' : 'text-slate-900'}">${item.score}</td>
+            <td class="py-3.5 px-4 text-center">
+              <button type="button" data-delete-id="${item.id}" data-delete-name="${item.name}"
+                class="btn-delete-participant px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition cursor-pointer"
+                title="Hapus data agar peserta bisa mengulang ujian">
+                <i class="fa-solid fa-trash-can"></i> Reset
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach delete handlers
+      document.querySelectorAll('.btn-delete-participant').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const docId = btn.getAttribute('data-delete-id');
+          const studentName = btn.getAttribute('data-delete-name');
+          const confirmed = await showConfirmModal({
+            title: "Reset Data Peserta?",
+            message: `Hapus nilai milik "${studentName}"? Peserta tersebut akan diizinkan login dan mengerjakan ujian kembali.`,
+            okText: "Ya, Hapus Data",
+            isDanger: true
+          });
+
+          if (confirmed) {
+            if (db && currentUser) {
+              try {
+                await deleteDoc(doc(getSubmissionsCollectionRef(), docId));
+                showToast(`Data ${studentName} berhasil dihapus.`, "success");
+              } catch (err) {
+                console.error("Delete error:", err);
+                showToast("Gagal menghapus data dari server.", "danger");
+              }
+            } else {
+              allSubmissions = allSubmissions.filter((s) => s.id !== docId);
+              renderLeaderboards();
+              showToast(`Data ${studentName} dihapus.`, "success");
+            }
+          }
+        });
+      });
+    }
+
+    // =========================================================
+    // 11. TEACHER ACCESS, SEARCH & CSV EXPORT
+    // =========================================================
+    document.getElementById('btn-open-teacher').addEventListener('click', () => {
+      document.getElementById('teacher-pin-input').value = '';
+      document.getElementById('teacher-pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('teacher-pin-input').focus(), 100);
+    });
+
+    document.getElementById('close-pin-modal').addEventListener('click', () => {
+      document.getElementById('teacher-pin-modal').classList.add('hidden');
+    });
+
+    document.getElementById('teacher-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('teacher-pin-input').value.trim();
+      if (pin === TEACHER_PIN) {
+        document.getElementById('teacher-pin-modal').classList.add('hidden');
+        renderTeacherTable();
+        switchView('teacher');
+        showToast("Berhasil masuk ke Mode Pengawas / Guru.", "success");
+      } else {
+        showToast("PIN Pengawas salah! Gunakan PIN default: 2027", "danger");
+      }
+    });
+
+    document.getElementById('btn-exit-teacher').addEventListener('click', () => {
+      switchView('landing');
+    });
+
+    document.getElementById('teacher-search-input').addEventListener('input', () => {
+      renderTeacherTable();
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (allSubmissions.length === 0) {
+        showToast("Belum ada data nilai peserta untuk diunduh.", "warning");
+        return;
+      }
+
+      const headers = ["Peringkat", "Nama Lengkap", "Nomor HP", "Jawaban Benar", "Pelanggaran", "Status", "Skor Akhir", "Waktu Selesai"];
+      const rows = allSubmissions.map((item, index) => [
+        index + 1,
+        `"${(item.name || "").replace(/"/g, '""')}"`,
+        `"${item.phone || ""}"`,
+        item.correctCount || 0,
+        item.cheatCount || 0,
+        `"${item.status || ""}"`,
+        item.score || 0,
+        `"${item.submittedTimeFormatted || ""}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8,"
+        + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Rekap_Nilai_TWK_CPNS_2027.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("File CSV rekap nilai berhasil diunduh!", "success");
+    });
+
+    // Boot Application
+    window.addEventListener('load', () => {
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
